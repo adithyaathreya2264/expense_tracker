@@ -32,6 +32,18 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+.envrc
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# secrets and local credentials
+*.key
+*.secret
+*.secrets
+secrets.*
+credentials.*
 
 # vercel
 .vercel
@@ -39,3 +51,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# SQLite databases and related files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+prisma/*.db
