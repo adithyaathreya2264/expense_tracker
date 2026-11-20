@@ -1,0 +1,150 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id              String           @id @default(uuid())
+  email           String           @unique
+  name            String?
+  passwordHash    String           @default("")
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  preferences     UserPreference?
+  transactions    Transaction[]
+  categories      Category[]
+  budgets         Budget[]
+  goals           Goal[]
+  recurrings      RecurringTransaction[]
+  sessions        Session[]
+  tags            Tag[]
+}
+
+model UserPreference {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency    String   @default("USD")
+  theme       String   @default("system")
+  locale      String   @default("en-US")
+  defaultType String   @default("expense")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id           String        @id @default(uuid())
+  name         String
+  color        String        @default("#3b82f6")
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+  recurrings   RecurringTransaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([name, userId])
+}
+
+model Tag {
+  id           String        @id @default(uuid())
+  name         String
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([name, userId])
+  @@index([userId])
+}
+
+model Transaction {
+  id            String      @id @default(uuid())
+  amount        Int         // amount in cents (integer)
+  type          String      // "income" or "expense"
+  description   String
+  merchant      String?
+  date          DateTime    @default(now())
+  paymentMethod String      @default("Cash") // "Cash", "Credit Card", "Debit Card", etc.
+  notes         String?
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category    @relation(fields: [categoryId], references: [id])
+  tags          Tag[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([userId, date])
+  @@index([userId, categoryId])
+  @@index([categoryId])
+}
+
+model Budget {
+  id         String   @id @default(uuid())
+  limit      Int      // budget limit in cents (integer)
+  month      Int      // 1-12
+  year       Int
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([categoryId, month, year, userId])
+  @@index([userId, month, year])
+}
+
+model Goal {
+  id            String   @id @default(uuid())
+  name          String
+  targetAmount  Int      // target amount in cents (integer)
+  currentAmount Int      // current amount in cents (integer)
+  targetDate    DateTime
+  description   String?
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model RecurringTransaction {
+  id             String    @id @default(uuid())
+  type           String    // "income" or "expense"
+  amount         Int       // amount in cents (integer)
+  description    String
+  frequency      String    // "weekly", "monthly", "quarterly", "yearly"
+  nextOccurrence DateTime
+  lastGenerated  DateTime?
+  isActive       Boolean   @default(true)
+  categoryId     String
+  category       Category  @relation(fields: [categoryId], references: [id])
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId, isActive])
+  @@index([isActive, nextOccurrence])
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
