@@ -61,7 +61,3 @@ next-env.d.ts
 *.sqlite-wal
 *.sqlite-shm
 prisma/*.db
-
-AGENTS.md
-CLAUDE.md
-/walkthrough*.md
