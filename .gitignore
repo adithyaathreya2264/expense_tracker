@@ -65,3 +65,4 @@ prisma/*.db
 AGENTS.md
 CLAUDE.md
 /walkthrough*.md
+walkthroughs/*.md
